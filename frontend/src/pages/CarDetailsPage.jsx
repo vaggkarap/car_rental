@@ -1,11 +1,11 @@
 import { useState, useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
-import { cars } from '../data/cars'
+import { useCars } from '../api/carsApi'
 import { useFavourites } from '../context/FavouritesContext'
 
 export default function CarDetailsPage() {
   const { id } = useParams()
-  const car = cars.find(c => c.id === Number(id))
+  const { car, loading, error }  = useCars()
   const { ids, toggle } = useFavourites()
   const [index, setIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
@@ -29,6 +29,14 @@ export default function CarDetailsPage() {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [lightboxOpen, total])
+
+  if (loading) {
+    return (
+      <section className="section cars-page">
+        <p>Φόρτωση...</p>
+      </section>
+    )
+  }
 
   if (!car) {
     return (
