@@ -1,12 +1,13 @@
 import { useState, useMemo } from 'react'
 import { Link } from 'react-router-dom'
-import { cars } from '../data/cars'
+import { useCars } from '../api/carsApi'
 import CarCard from '../components/CarCard'
 import { useFavourites } from '../context/FavouritesContext'
 
 const today = new Date().toLocaleDateString('en-CA') // μορφή YYYY-MM-DD
 
 export default function CarsPage() {
+  const {cars, loading, error: loadError} = useCars()
   const [form, setForm] = useState({ from: '', to: '', sort: 'default', text: '' })
   const [applied, setApplied] = useState(form) // τα φίλτρα που ισχύουν μετά το Search
   const [error, setError] = useState('')
@@ -48,7 +49,7 @@ export default function CarsPage() {
     if (applied.sort === 'priceDesc') list.sort((a, b) => b.pricePerDay - a.pricePerDay)
     if (applied.sort === 'name') list.sort((a, b) => a.brand.localeCompare(b.brand))
     return list
-  }, [applied])
+  }, [applied, cars])
 
   return (
     <section className="section cars-page">
@@ -99,25 +100,30 @@ export default function CarsPage() {
             <button className="btn btn--small" onClick={() => setCompared([])}>Καθαρισμός</button>
         </div>
       )}
+      {loading && <p>Φόρτωση αυτοκινήτων...</p>}
+      {loadError && <p className="error" role="alert">{loadError}</p>}
+      {!loading && !loadError && (
+        <>
+              <p className="muted">{visibleCars.length} αποτελέσματα</p>
 
-      <p className="muted">{visibleCars.length} αποτελέσματα</p>
-
-      {visibleCars.length === 0 ? (
-        <p>Δεν βρέθηκαν αυτοκίνητα.</p>
-      ) : (
-        <div className="car-grid">
-          {visibleCars.map(car => (
-            <CarCard
-              key={car.id}
-              car={car}
-              isFavourite={favourites.includes(car.id)}
-              isCompared={compared.includes(car.id)}
-              onToggleFavourite={toggleFavourite}
-              onToggleCompare={toggleCompare}
-            />
-          ))}
-        </div>
-      )}
+              {visibleCars.length === 0 ? (
+                <p>Δεν βρέθηκαν αυτοκίνητα.</p>
+              ) : (
+                <div className="car-grid">
+                  {visibleCars.map(car => (
+                    <CarCard
+                      key={car.id}
+                      car={car}
+                      isFavourite={favourites.includes(car.id)}
+                      isCompared={compared.includes(car.id)}
+                      onToggleFavourite={toggleFavourite}
+                      onToggleCompare={toggleCompare}
+                    />
+                  ))}
+                </div>
+              )}
+              </>
+            )}
     </section>
   )
 }

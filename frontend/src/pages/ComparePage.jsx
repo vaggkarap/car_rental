@@ -1,5 +1,5 @@
 import { Link, useSearchParams } from 'react-router-dom'
-import { cars } from '../data/cars'
+import { useCars } from '../api/carsApi'
 
 const rows = [
   { label: 'Μοντέλο', value: c => c.model },
@@ -14,6 +14,7 @@ const rows = [
 export default function ComparePage() {
   // Τα αυτοκίνητα για σύγκριση περνούν στο URL: /compare?ids=1,2,3
   const [searchParams, setSearchParams] = useSearchParams()
+  const{cars, loading, error: loadError} = useCars()
   const ids = [...new Set((searchParams.get('ids') || '').split(',').map(Number).filter(Boolean))]
   const selected = ids
     .map(id => cars.find(c => c.id === id))
@@ -25,6 +26,25 @@ export default function ComparePage() {
   const remove = id => {
     const rest = selected.filter(c => c.id !== id).map(c => c.id)
     setSearchParams(rest.length ? { ids: rest.join(',') } : {})
+  }
+
+  if (loading) {
+    return (
+      <section className="section cars-page">
+        <h2>Σύγκριση Αυτοκινήτων</h2>
+        <p>Φόρτωση...</p>
+      </section>
+    )
+  }
+
+  if (loadError) {
+    return (
+      <section className="section cars-page">
+        <h2>Σύγκριση Αυτοκινήτων</h2>
+        <p className="error" role="alert">{loadError}</p>
+        <Link to="/cars" className="btn">Πίσω στα αυτοκίνητα</Link>
+      </section>
+    )
   }
 
   if (selected.length < 2) {
